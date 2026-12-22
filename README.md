@@ -23,6 +23,7 @@
 - 添加更多编码参数可见项
 - 更少的bug
 - 更好的录制启动速度和录制运行占用
+- 适配 OBS Studio 33.0.3 与 oneVPL v2.17.0：使用 OBS 33 的 `plugins\<插件名>\` 目录布局，并随插件打包 `libvpl.dll`
 
 ### obq-qsvonevpl-boost 是什么
 
@@ -34,12 +35,27 @@ obq-qsvonevpl-boost 是 obq-qsvonevpl 增强版本 —— OBS Studio（30 及以
 
 ### 下载
 
-前往本仓库的 Releases 最新稳定发布版：<https://github.com/HEIHUAa/obs-qsv-onevpl-boost/releases>
-或者前往本仓库的 Actions 页面下载最新构建：<https://github.com/HEIHUAa/obs-qsv-onevpl-boost/actions>
+上游项目发布页：<https://github.com/HEIHUAa/obs-qsv-onevpl-boost/releases>
+上游 Actions 构建页：<https://github.com/HEIHUAa/obs-qsv-onevpl-boost/actions>
 
-### 安装方法
+本 fork 当前通过本地脚本构建，产物为 `release\obs-qsvonevpl-obs33.0.3-onevpl2.17.0.zip`。
 
-将下载下来的zip当中的`data`，`obs-plugins`文件夹解压到OBS Studio主目录下，也就是看得见`bin`，`data`，`obs-plugins`这三个文件的文件夹下
+### 安装方法（OBS 33+）
+
+将 zip 解压后得到的 `obs-qsvonevpl\` 文件夹放到 OBS 33 的第三方插件目录：
+
+```text
+C:\ProgramData\obs-studio\plugins\obs-qsvonevpl\
+├── obs-qsvonevpl.dll
+├── libvpl.dll
+└── data\locale\en-US.ini
+    data\locale\zh-CN.ini
+```
+
+也就是把 zip 中的 `obs-qsvonevpl` 目录复制到 `C:\ProgramData\obs-studio\plugins\` 下。
+
+- **Portable 模式**：放到 `<OBS 目录>\plugins\obs-qsvonevpl\`。
+- **旧版安装路径**（`obs-plugins\64bit\` + `data\obs-plugins\`）在 OBS 33 中仍可作为 Legacy 插件加载，但 OBS 34.0 起不再支持，建议使用上面的新目录。
 
 ### 本地编译（Windows）
 
@@ -51,16 +67,33 @@ obq-qsvonevpl-boost 是 obq-qsvonevpl 增强版本 —— OBS Studio（30 及以
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Setup-Local-Build.ps1
    ```
 
-   脚本会克隆 OBS Studio 32.2.0、oneVPL v2.14.0、MediaSDK 头文件和 FFmpeg 头文件（release/8.1 分支，与 OBS 预编译依赖版本一致）到 `build-env\`，并用目录联接（junction）把本仓库接入 OBS 源码树，构建方式与 `.github/workflows/build-uhd700.yml` 一致。
+   脚本会克隆 OBS Studio 33.0.3（commit `f2aa9ce…`）、oneVPL v2.17.0、MediaSDK 头文件和 FFmpeg 头文件（release/8.1 分支，与 OBS 33 预编译依赖一致）到 `build-env\`，并用目录联接（junction）把本仓库接入 OBS 源码树，构建方式与 `.github/workflows/build-uhd700.yml` 一致。
 
 2. **编译并打包**：
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Build-Local.ps1          # 标准版 (UHD700+)
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Build-Local.ps1 -UHD600  # 同时构建 UHD600 变体
+   # 如需手动指定 MSVC 工具集：
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Build-Local.ps1 -Toolset "v145,version=14.52"
    ```
 
-3. **产物**位于 `release\uhd700\`（或 `release\uhd600\`），目录结构与插件包一致，把 `obs-plugins`、`data` 拷入 OBS 主目录即可使用。
+   脚本会自动选择 OBS 33.0.3 预设要求的 `v143,version=14.44`，若本机只有 MSVC 14.52 则回退到 `v145,version=14.52`。
+
+3. **产物**位于：
+
+   ```text
+   release\uhd700\obs-qsvonevpl\obs-qsvonevpl.dll
+   release\uhd700\obs-qsvonevpl\libvpl.dll
+   release\uhd700\obs-qsvonevpl\data\locale\*.ini
+   release\obs-qsvonevpl-obs33.0.3-onevpl2.17.0.zip
+   ```
+
+4. **安装并冒烟测试**（可选，默认安装到 `C:\ProgramData\obs-studio\plugins\obs-qsvonevpl\`，打包 zip，启动 OBS 检查日志并写入 `release\smoke-result.json`）：
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Install-And-SmokeTest.ps1
+   ```
 
 > 首次编译时 CMake 会自动下载 OBS 预编译依赖（obs-deps / Qt6）到 `build-env\obs-studio\.deps\`。日常修改代码后只需重复第 2 步；脚本可安全重复执行。
 
@@ -93,6 +126,7 @@ The original intent of this project is more focused on the UHD 700 series and UH
 - Added more visible encoding parameters.
 - Fewer bugs.
 - Better recording startup speed and lower runtime resource usage.
+- Adapted for OBS Studio 33.0.3 and oneVPL v2.17.0: uses the OBS 33 `plugins\<plugin>\` layout and bundles `libvpl.dll` with the plugin.
 
 ### What is obq-qsvonevpl-boost
 
@@ -104,12 +138,27 @@ Original repository: <https://github.com/ma3uk/obs-qsv-onevpl>
 
 ### Download
 
-Go to the Releases page of this repository for the latest stable release: <https://github.com/HEIHUAa/obs-qsv-onevpl-boost/releases>
-Or go to the Actions page of this repository to download the latest build: <https://github.com/HEIHUAa/obs-qsv-onevpl-boost/actions>
+Upstream releases: <https://github.com/HEIHUAa/obs-qsv-onevpl-boost/releases>
+Upstream Actions builds: <https://github.com/HEIHUAa/obs-qsv-onevpl-boost/actions>
 
-### Installation
+This fork is currently built locally; the artifact is `release\obs-qsvonevpl-obs33.0.3-onevpl2.17.0.zip`.
 
-Extract the `data` and `obs-plugins` folders from the downloaded zip file into the OBS Studio main directory, i.e., the folder where you can see the `bin`, `data`, and `obs-plugins` folders.
+### Installation (OBS 33+)
+
+Extract the zip and place the `obs-qsvonevpl\` folder into the OBS 33 third-party plugin directory:
+
+```text
+C:\ProgramData\obs-studio\plugins\obs-qsvonevpl\
+├── obs-qsvonevpl.dll
+├── libvpl.dll
+└── data\locale\en-US.ini
+    data\locale\zh-CN.ini
+```
+
+In other words, copy the `obs-qsvonevpl` folder from the zip into `C:\ProgramData\obs-studio\plugins\`.
+
+- **Portable mode**: use `<OBS folder>\plugins\obs-qsvonevpl\`.
+- **Legacy locations** (`obs-plugins\64bit\` + `data\obs-plugins\`) still load in OBS 33 as legacy plugins, but are no longer supported from OBS 34.0 onward. Use the new layout above.
 
 ### Local Build (Windows)
 
@@ -121,16 +170,33 @@ No extra software installation is required (Visual Studio Build Tools 2026 and W
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Setup-Local-Build.ps1
    ```
 
-   The script clones OBS Studio 32.2.0, oneVPL v2.14.0, the MediaSDK headers and the FFmpeg headers (release/8.1 branch, matching the version shipped in OBS's prebuilt deps) into `build-env\`, then links this repo into the OBS source tree with NTFS junctions, mirroring `.github/workflows/build-uhd700.yml`.
+   The script clones OBS Studio 33.0.3 (commit `f2aa9ce…`), oneVPL v2.17.0, the MediaSDK headers and the FFmpeg headers (release/8.1 branch, matching OBS 33's prebuilt deps) into `build-env\`, then links this repo into the OBS source tree with NTFS junctions, mirroring `.github/workflows/build-uhd700.yml`.
 
 2. **Build and package**:
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Build-Local.ps1          # standard (UHD700+)
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Build-Local.ps1 -UHD600  # also build the UHD600 variant
+   # Override the MSVC toolset manually if needed:
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Build-Local.ps1 -Toolset "v145,version=14.52"
    ```
 
-3. **Artifacts** land in `release\uhd700\` (or `release\uhd600\`) with the same layout as the plugin zip; copy `obs-plugins` and `data` into your OBS installation directory.
+   The script uses the OBS 33.0.3 preset toolset `v143,version=14.44` when available; if only MSVC 14.52 is installed it falls back to `v145,version=14.52`.
+
+3. **Artifacts** land in:
+
+   ```text
+   release\uhd700\obs-qsvonevpl\obs-qsvonevpl.dll
+   release\uhd700\obs-qsvonevpl\libvpl.dll
+   release\uhd700\obs-qsvonevpl\data\locale\*.ini
+   release\obs-qsvonevpl-obs33.0.3-onevpl2.17.0.zip
+   ```
+
+4. **Install and smoke test** (optional; installs to `C:\ProgramData\obs-studio\plugins\obs-qsvonevpl\`, builds the zip, starts OBS, checks the log, and writes `release\smoke-result.json`):
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Install-And-SmokeTest.ps1
+   ```
 
 > The first build automatically downloads the OBS prebuilt dependencies (obs-deps / Qt6) into `build-env\obs-studio\.deps\`. After editing the code, just repeat step 2. Both scripts are safe to re-run.
 
