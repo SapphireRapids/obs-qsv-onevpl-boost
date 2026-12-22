@@ -23,7 +23,8 @@ if(WIN32)
 set(CMAKE_DEBUG_POSTFIX "" CACHE STRING "Debug library postfix" FORCE)
 
 # VPL
-set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+# (oneVPL v2.17 no longer ships a builder/ directory, so the former
+#  BUILD_TOOLS cache override was removed; no behavioural change)
 add_subdirectory(libvpl)
 
 # Override VPL target property as defense-in-depth

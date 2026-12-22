@@ -3,7 +3,12 @@ option(QSV_UHD600_SUPPORT "Build UHD600 variant alongside" OFF)
 
 add_library(obs-qsvonevpl MODULE)
 
-find_package(VPL CONFIG)
+# The oneVPL source sub-build (add_subdirectory(libvpl) in the repo root)
+# already creates the VPL target; only fall back to a CONFIG lookup when the
+# plugin is built standalone.
+if(NOT TARGET VPL)
+  find_package(VPL CONFIG)
+endif()
 find_package(libobs CONFIG)
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
@@ -79,18 +84,27 @@ target_link_options(obs-qsvonevpl PRIVATE
 )
 endif()
 
-# Install rules
+# Ship the oneVPL runtime next to the plugin module (mirrors the uhd600 target)
+if(TARGET VPL)
+  add_custom_command(TARGET obs-qsvonevpl POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      $<TARGET_FILE:VPL>
+      $<TARGET_FILE_DIR:obs-qsvonevpl>
+  )
+endif()
+
+# Install rules (OBS 33 plugin layout: <plugin>/<plugin>.dll + <plugin>/data)
 install(
   TARGETS obs-qsvonevpl
-  RUNTIME DESTINATION "obs-plugins/64bit"
-  LIBRARY DESTINATION "obs-plugins"
+  RUNTIME DESTINATION "plugins/obs-qsvonevpl"
+  LIBRARY DESTINATION "plugins/obs-qsvonevpl"
 )
 
 install(
   FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/data/locale/en-US.ini
     ${CMAKE_CURRENT_SOURCE_DIR}/data/locale/zh-CN.ini
-  DESTINATION "data/obs-plugins/obs-qsvonevpl/locale"
+  DESTINATION "plugins/obs-qsvonevpl/data/locale"
 )
 
 # Windows
